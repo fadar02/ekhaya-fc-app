@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ekhaya FC</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',sans-serif;background:#fffdf5;color:#1a1a1a;max-width:480px;margin:0 auto;min-height:100vh;overflow-x:hidden}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:2px solid #c9a84c;display:flex;z-index:100}
+nav button{flex:1;padding:8px 2px 6px;background:none;border:none;font-size:9px;color:#aaa;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+nav button.active{color:#c9a84c}
+.badge{position:absolute;top:4px;right:calc(50% - 18px);background:#c9a84c;color:#000;border-radius:50%;width:15px;height:15px;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.screen{display:none;padding-bottom:72px;min-height:100vh}
+.screen.active{display:block}
+.topbar{background:linear-gradient(135deg,#c9a84c,#e8c96d);padding:18px 16px 14px;display:flex;align-items:center;gap:12px}
+.topbar img{width:44px;height:44px;border-radius:50%;object-fit:contain;background:#fff;padding:4px;cursor:pointer;flex-shrink:0}
+.topbar h1{font-size:18px;font-weight:800;color:#fff;letter-spacing:1px}
+.topbar p{font-size:10px;color:#fff;opacity:.85;letter-spacing:2px}
+.gold-bar{height:3px;background:linear-gradient(90deg,transparent,#c9a84c,transparent)}
+.pad{padding:16px}
+.card{background:#fff;border:1px solid #e8d9a0;border-radius:14px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#c9a84c,#fff8e7,#c9a84c)}
+.ctitle{font-size:11px;font-weight:800;color:#c9a84c;letter-spacing:2px;margin-bottom:10px}
+.btn{display:block;width:100%;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;text-align:center;margin-top:8px}
+.btn-g{background:linear-gradient(135deg,#c9a84c,#e8c96d);color:#fff}
+.btn-o{background:#fff;border:2px solid #c9a84c;color:#c9a84c}
+.btn-w{background:#25D366;color:#fff}
+.result-box{background:linear-gradient(135deg,#1a1a1a,#333);border-radius:14px;padding:16px;margin-bottom:12px;text-align:center}
+.rl{font-size:10px;color:#c9a84c;letter-spacing:3px;margin-bottom:8px;font-weight:800}
+.rt{display:flex;align-items:center;justify-content:center;gap:8px}
+.rteam{font-size:12px;font-weight:700;color:#fff;flex:1}
+.rteam:first-child{text-align:right}
+.rteam:last-child{text-align:left}
+.rscore{font-size:30px;font-weight:900;color:#c9a84c;padding:0 8px}
+.rmeta{font-size:11px;color:#888;margin-top:6px}
+.news-card{background:#fff;border:1px solid #e8d9a0;border-radius:14px;overflow:hidden;margin-bottom:12px;cursor:pointer}
+.news-img{width:100%;height:100px;background:linear-gradient(135deg,#c9a84c22,#e8c96d44);display:flex;align-items:center;justify-content:center;font-size:36px}
+.news-body{padding:10px 12px}
+.ntag{font-size:10px;font-weight:800;color:#c9a84c;letter-spacing:2px;margin-bottom:3px}
+.ntitle{font-size:13px;font-weight:700;color:#1a1a1a;line-height:1.4}
+.ndate{font-size:11px;color:#999;margin-top:3px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:8px;border:1.5px solid #e8d9a0;border-radius:8px;background:#fff;font-size:12px;font-weight:700;cursor:pointer;color:#999;text-align:center}
+.tab.active{border-color:#c9a84c;color:#c9a84c;background:#fffdf0}
+.frow{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #f5ead0}
+.frow:last-child{border:none}
+.fdate{font-size:11px;color:#999;width:48px;flex-shrink:0;font-weight:600}
+.fmatch{font-size:13px;font-weight:600;color:#1a1a1a}
+.fcomp{font-size:10px;color:#c9a84c;margin-top:2px}
+.fright{font-size:13px;font-weight:800;white-space:nowrap}
+.mwtag{font-size:10px;color:#c9a84c;font-weight:800;letter-spacing:1px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:7px 3px;text-align:center;font-size:10px;color:#c9a84c;letter-spacing:1px;font-weight:800;border-bottom:2px solid #e8d9a0;white-space:nowrap}
+th:nth-child(2){text-align:left;padding-left:4px}
+td{padding:7px 3px;text-align:center;border-bottom:1px solid #f5ead0;color:#555}
+td:nth-child(2){text-align:left;font-weight:700;color:#1a1a1a;padding-left:4px}
+.hl td{color:#c9a84c;font-weight:800}
+.hl td:nth-child(2){color:#c9a84c}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{background:#fff;border:1px solid #e8d9a0;border-radius:12px;padding:12px;text-align:center}
+.pnum{font-size:24px;font-weight:900;color:#c9a84c}
+.pavatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#c9a84c,#e8c96d);margin:6px auto;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:800}
+.pname{font-size:13px;font-weight:800;margin-bottom:4px}
+.ppos{display:inline-block;font-size:10px;color:#c9a84c;background:#fffdf0;border:1px solid #e8d9a0;border-radius:20px;padding:2px 8px;font-weight:700}
+.cstage{position:relative;width:100%;height:290px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ctrack{position:absolute;display:flex;align-items:center;transition:transform .4s cubic-bezier(.25,.8,.25,1)}
+.kslide{flex:0 0 200px;display:flex;flex-direction:column;align-items:center;transition:transform .4s,opacity .4s;opacity:.35;transform:scale(.72);cursor:pointer}
+.kslide.active{opacity:1;transform:scale(1);z-index:2}
+.kslide.side{opacity:.5;transform:scale(.78)}
+.kimg{width:140px;height:155px;margin-bottom:6px}
+.kimg img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+.carrow{position:absolute;top:50%;transform:translateY(-50%);z-index:10;background:rgba(201,168,76,.15);border:1.5px solid #c9a84c;color:#c9a84c;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.carrow.l{left:8px}
+.carrow.r{right:8px}
+.cdots{display:flex;justify-content:center;gap:8px;margin:4px 0 8px}
+.dot{width:6px;height:6px;border-radius:50%;background:#ddd;transition:all .3s;cursor:pointer}
+.dot.active{background:#c9a84c;width:18px;border-radius:3px}
+.pinfo{padding:0 16px 12px;text-align:center}
+.pname2{font-size:17px;font-weight:800;margin-bottom:2px}
+.psub{font-size:11px;color:#999;letter-spacing:2px;margin-bottom:6px}
+.pprice{font-size:24px;font-weight:900;color:#c9a84c;margin-bottom:8px}
+.psizes{display:flex;justify-content:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.sbtn{padding:5px 10px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#888;font-size:12px;cursor:pointer}
+.sbtn.sel{border-color:#c9a84c;color:#c9a84c;background:#fffdf0}
+.fsec{background:#fff;border:1px solid #e8d9a0;border-radius:14px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden}
+.fsec::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#c9a84c,#fff8e7,#c9a84c)}
+.stitle{font-size:11px;font-weight:800;color:#c9a84c;letter-spacing:2px;margin-bottom:10px}
+label{font-size:11px;color:#c9a84c;letter-spacing:1px;font-weight:700;display:block;margin-bottom:4px}
+input,textarea{width:100%;padding:10px 12px;background:#fffdf5;border:1px solid #e8d9a0;border-radius:8px;font-size:14px;color:#1a1a1a;margin-bottom:10px;outline:none}
+input:focus,textarea:focus{border-color:#c9a84c}
+textarea{resize:none}
+.popts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.popt{background:#fffdf5;border:2px solid #e8d9a0;border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer}
+.popt.sel{border-color:#c9a84c;background:#fffdf0}
+.picon{font-size:22px;margin-bottom:3px}
+.poptname{font-size:11px;font-weight:800;color:#1a1a1a}
+.poptsub{font-size:10px;color:#999;margin-top:1px}
+.pinstr{background:#fffdf0;border:1px solid #e8d9a0;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px;color:#555;line-height:1.7;display:none}
+.pinstr.show{display:block}
+.pnum2{font-size:17px;font-weight:900;letter-spacing:2px;text-align:center;padding:6px;background:#fff;border-radius:8px;margin:4px 0;border:1.5px dashed #c9a84c}
+.cicard{background:#fff;border:1px solid #e8d9a0;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.ciicon{width:40px;height:40px;background:#fffdf0;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid #e8d9a0;flex-shrink:0}
+.rmbtn{background:#fff0f0;border:1px solid #fcc;color:#c44;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer}
+.ctbox{background:#fff;border:1.5px solid #c9a84c;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tsearch{display:flex;gap:8px;margin-bottom:12px}
+.tsearch input{flex:1;margin:0}
+.tsearch button{padding:10px 14px;background:#c9a84c;border:none;border-radius:8px;color:#fff;font-weight:800;cursor:pointer;font-size:13px}
+.tcard{background:#fff;border:1px solid #e8d9a0;border-radius:14px;padding:12px;margin-bottom:10px}
+.ssteps{display:flex;align-items:center;justify-content:space-between;position:relative;margin-top:8px}
+.ssteps::before{content:'';position:absolute;top:14px;left:14px;right:14px;height:2px;background:#e8d9a0;z-index:0}
+.sline{position:absolute;top:14px;left:14px;height:2px;background:#c9a84c;z-index:1}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}
+.scirc{width:28px;height:28px;border-radius:50%;background:#e8d9a0;display:flex;align-items:center;justify-content:center;font-size:11px;border:2px solid #e8d9a0}
+.scirc.done{background:#c9a84c;border-color:#c9a84c;color:#fff}
+.slabel{font-size:10px;color:#999;font-weight:600;text-align:center;max-width:50px}
+.slabel.done{color:#c9a84c}
+.pbadge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#fffdf0;color:#c9a84c;border:1px solid #e8d9a0;margin-bottom:6px}
+.empty{text-align:center;padding:40px 20px;color:#ccc}
+.empty div:first-child{font-size:44px;margin-bottom:8px}
+.vid-card{background:#fff;border:1px solid #e8d9a0;border-radius:14px;overflow:hidden;margin-bottom:14px;cursor:pointer}
+.vid-thumb{position:relative;background:#000}
+.vid-thumb img{width:100%;height:180px;object-fit:cover;display:block}
+.vid-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;background:rgba(201,168,76,.9);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.vid-play div{width:0;height:0;border-top:13px solid transparent;border-bottom:13px solid transparent;border-left:20px solid #fff;margin-left:4px}
+.vid-body{padding:12px}
+.vid-title{font-size:14px;font-weight:800;color:#1a1a1a;margin-bottom:4px}
+.vid-desc{font-size:12px;color:#c9a84c;font-weight:700;margin-bottom:2px}
+.vid-date{font-size:11px;color:#999}
+.social-btn{display:block;width:100%;padding:12px;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;text-align:center;margin-bottom:10px;color:#fff}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" style="position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#c9a84c,#e8c96d);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center">
+  <img src="logo.png" style="width:150px;height:150px;border-radius:50%;background:#fff;padding:10px;box-shadow:0 0 40px rgba(0,0,0,0.2)">
+  <div style="color:#fff;font-size:24px;font-weight:900;letter-spacing:3px;margin-top:20px">EKHAYA FC</div>
+  <div style="color:#fff;font-size:11px;letter-spacing:4px;margin-top:6px;opacity:.85">COWBOYS · EST. MMXXII</div>
+</div>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(s){s.style.transition='opacity 0.5s';s.style.opacity='0';setTimeout(function(){s.remove();},500);}},2500);</script>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div style="position:relative;overflow:hidden">
+    <img src="team-photo.jpg" style="width:100%;height:220px;object-fit:cover;object-position:center top;display:block;filter:brightness(0.35)" onerror="this.style.display='none'">
+    <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.1),rgba(0,0,0,0.85))"></div>
+    <div style="position:absolute;bottom:16px;left:16px;right:16px;display:flex;align-items:center;gap:12px">
+      <img src="logo.png" id="logo" onclick="secretAdmin()" style="width:52px;height:52px;border-radius:50%;object-fit:contain;background:#fff;padding:4px;cursor:pointer;flex-shrink:0;box-shadow:0 0 20px rgba(201,168,76,.6)" onerror="this.style.background='#c9a84c'" alt="Ekhaya FC">
+      <div>
+        <div style="font-size:20px;font-weight:900;color:#fff;letter-spacing:2px">EKHAYA FC</div>
+        <div style="font-size:10px;color:#c9a84c;letter-spacing:3px">COWBOYS · EST. MMXXII</div>
+      </div>
+    </div>
+  </div>
+  <div class="gold-bar"></div>
+  <div class="pad">
+    <div class="result-box" id="result-box">
+      <div class="rl">LATEST RESULT · MW6 · FDH BANK PREMIERSHIP</div>
+      <div class="rt">
+        <div class="rteam">EKHAYA FC</div>
+        <div class="rscore">2–0</div>
+        <div class="rteam">MASTERS FC</div>
+      </div>
+      <div class="rmeta">📅 30 May 2026 · Mpira Stadium</div>
+    </div>
+    <div class="card">
+      <div class="ctitle">⚽ NEXT FIXTURE · MW7</div>
+      <p style="font-size:13px;color:#555;line-height:1.7">🏟️ <strong>Mighty Wanderers vs Ekhaya FC</strong><br>📅 27 Jun 2026 · 08:30 · FDH Bank Premiership</p>
+    </div>
+    <div class="ctitle" style="margin-bottom:8px">LATEST NEWS</div>
+    <div class="news-card" onclick="openLink('https://maravipost.com')">
+      <div class="news-img">🏆</div>
+      <div class="news-body"><div class="ntag">MATCH REPORT</div><div class="ntitle">Ekhaya FC 2-0 Masters FC — Chihana double fires Cowboys!</div><div class="ndate">30 May 2026</div></div>
+    </div>
+    <div class="news-card" onclick="openLink('https://malawi24.com')">
+      <div class="news-img">⚽</div>
+      <div class="news-body"><div class="ntag">MATCH REPORT</div><div class="ntitle">Cowboys thrash Kamuzu Barracks 4-1 in MW5 away victory</div><div class="ndate">23 May 2026</div></div>
+    </div>
+    <div class="news-card" onclick="openLink('https://ekhayafc.com')">
+      <div class="news-img">👕</div>
+      <div class="news-body"><div class="ntag">SIGNING</div><div class="ntitle">Chihana Allen signs two-year extension with Ekhaya FC</div><div class="ndate">26 May 2026</div></div>
+    </div>
+    <div class="news-card" onclick="openLink('https://ekhayafc.com')">
+      <div class="news-img">💰</div>
+      <div class="news-body"><div class="ntag">SPONSORSHIP</div><div class="ntitle">Stevensons Paint unveiled as Ekhaya FC shirt sponsor</div><div class="ndate">20 May 2026</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FIXTURES -->
+<div id="fixtures" class="screen">
+  <div class="topbar"><img src="logo.png" onerror="this.style.display='none'" alt="EFC"><div><h1>FIXTURES</h1><p>FDH BANK PREMIERSHIP</p></div></div>
+  <div class="gold-bar"></div>
+  <div class="pad">
+    <div class="tabs">
+      <div class="tab active" id="tab-up" onclick="showFTab('up')">UPCOMING</div>
+      <div class="tab" id="tab-res" onclick="showFTab('res')">RESULTS</div>
+    </div>
+    <div id="ftab-up"><div class="card"><div class="ctitle">UPCOMING MATCHES</div><div id="upcoming-list"></div></div></div>
+    <div id="ftab-res" style="display:none"><div class="card"><div class="ctitle">RECENT RESULTS</div><div id="results-list"></div></div></div>
+  </div>
+</div>
+
+<!-- STANDINGS -->
+<div id="standings" class="screen">
+  <div class="topbar"><img src="logo.png" onerror="this.style.display='none'" alt="EFC"><div><h1>STANDINGS</h1><p>FDH BANK PREMIERSHIP · MW6</p></div></div>
+  <div class="gold-bar"></div>
+  <div class="pad">
+    <div class="card">
+      <div class="ctitle">LEAGUE TABLE</div>
+      <div style="overflow-x:auto">
+        <table><thead><tr><th>#</th><th style="text-align:left;padding-left:4px">TEAM</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody id="standings-body"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYERS -->
+<div id="players" class="screen">
+  <div class="topbar"><img src="logo.png" onerror="this.style.display='none'" alt="EFC"><div><h1>SQUAD</h1><p>2025/26 SEASON</p></div></div>
+  <div class="gold-bar"></div>
+  <div class="pad">
+    <div class="tabs" id="ptabs">
+      <div class="tab active" onclick="filterP('ALL',this)">ALL</div>
+      <div class="tab" onclick="filterP('GK',this)">GK</div>
+      <div class="tab" onclick="filterP('DEF',this)">DEF</div>
+      <div class="tab" onclick="filterP('MID',this)">MID</div>
+      <div class="tab" onclick="filterP('FWD',this)">FWD</div>
+    </div>
+    <div class="pgrid" id="players-grid"></div>
+  </div>
+</div>
+
+<!-- HIGHLIGHTS -->
+<div id="highlights" class="screen">
+  <div class="topbar"><img src="logo.png" onerror="this.style.display='none'" alt="EFC"><div><h1>HIGHLIGHTS</h1><p>MATCH VIDEOS</p></div></div>
+  <div class="gold-bar"></div>
+  <div class="pad">
+    <div class="ctitle" style="margin-bottom:12px">LATEST VIDEOS</div>
+    <div id="highlights-list"></div>
+    <button class="social-btn" style="background:#1877f2" onclick="openLink('https://www.facebook.com/people/Ekhaya-FC/100090538980005/')">📘 EKHAYA FC ON FACEBOOK</button>
+    <button class="social-btn" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)" onclick="openLink('https://www.instagram.com/ekhayafc/')">📸 EKHAYA FC ON INSTAGRAM</button>
+  </div>
+</div>
+
+<!-- STORE -->
+<div id="store" class="screen">
+  <div class="topbar"><img src="logo.png" onerror="this.style.display='none'" alt="EFC"><div><h1>FC STORE</h1><p>OFFICIAL MERCHANDISE</p></div></div>
+  <div class="gold-bar"></div>
+  <div style="padding:10px 16px 4px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:15px;font-weight:800;letter-spacing:2px">SELECT KIT</span>
+    <span style="font-size:10px;color:#c9a84c;letter-spacing:2px">SWIPE TO BROWSE</span>
+  </div>
+  <div class="cstage" id="cstage">
+    <button class="carrow l" onclick="prevSlide()">&#8592;</button>
+    <div class="ctrack" id="ctrack"></div>
+    <button class="carrow r" onclick="nextSlide()">&#8594;</button>
+  </div>
+  <div class="cdots" id="cdots"></div>
+  <div class="pinfo" id="pinfo"></div>
+</div>
+
+<!-- CART -->
+<div id="cart" class="screen">
+  <div class="topbar"><img src="logo.png" onerror="this.style.display='none'" alt="EFC"><div><h1>YOUR CART</h1><p>REVIEW ORDER</p></div></div>
+  <div class="gold-bar"></div>
+  <div class="pad" id="cart-content"></div>
+</div>
+
+<!-- CHECKOUT -->
+<div id="checkout" class="screen">
+  <div class="topbar"><img src="logo.png" onerror="this.style.display='none'" alt="EFC"><div><h1>CHECKOUT</h1><p>COMPLETE ORDER</p></div></div>
+  <div class="gold-bar"></div>
+  <div class="pad">
+    <div class="fsec">
+      <div class="stitle">YOUR DETAILS</div>
+      <label>FULL NAME</label><input type="text" id="c-name" placeholder="e.g. Chisomo Banda">
+      <label>PHONE</label><input type="tel" id="c-phone" placeholder="e.g. 0881234567">
+      <label>LOCATION</label><input type="text" id="c-loc" placeholder="e.g. Area 25, Lilongwe">
+      <label>NOTES</label><textarea id="c-notes" rows="2" placeholder="Optional"></textarea>
+    </div>
+    <div class="fsec">
+      <div class="stitle">PAYMENT METHOD</div>
+      <div class="popts">
+        <div class="popt sel" id="pay-airtel" onclick="selPay('airtel')"><div class="picon">📱</div><div class="poptname">AIRTEL MONEY</div><div class="poptsub">Send to number</div></div>
+        <div class="popt" id="pay-mpamba" onclick="selPay('mpamba')"><div class="picon">💛</div><div class="poptname">TNM MPAMBA</div><div class="poptsub">Send to number</div></div>
+        <div class="popt" id="pay-cash" onclick="selPay('cash')"><div class="picon">💵</div><div class="poptname">CASH</div><div class="poptsub">On delivery</div></div>
+        <div class="popt" id="pay-wa" onclick="selPay('wa')"><div class="picon">💬</div><div class="poptname">WHATSAPP</div><div class="poptsub">Arrange later</div></div>
+      </div>
+      <div class="pinstr show" id="instr-airtel"><strong style="color:#c9a84c">Airtel Money:</strong><div class="pnum2">0983 333 372</div>Dial *400# → Send Money → Enter number → Amount → PIN.</div>
+      <div class="pinstr" id="instr-mpamba"><strong style="color:#c9a84c">TNM Mpamba:</strong><div class="pnum2">0991 234 567</div>Dial *929# → Send Money → Enter number → Amount → PIN.</div>
+      <div class="pinstr" id="instr-cash"><strong style="color:#c9a84c">Cash on Delivery:</strong><br>Pay when your order arrives.</div>
+      <div class="pinstr" id="instr-wa"><strong style="color:#c9a84c">WhatsApp:</strong><br>We will send payment details after you place the order.</div>
+    </div>
+    <div class="fsec"><div class="stitle">ORDER SUMMARY</div><div id="co-summary"></div></div>
+    <button class="btn btn-g" onclick="placeOrder()">PLACE ORDER</button>
+    <button class="btn btn-w" onclick="sendWA()">SEND VIA WHATSAPP</button>
+  </div>
+</div>
+
+<!-- TRACKING -->
+<div id="tracking" class="screen">
+  <div class="topbar"><img src="logo.png" onerror="this.style.display='none'" alt="EFC"><div><h1>TRACK ORDER</h1><p>ORDER STATUS</p></div></div>
+  <div class="gold-bar"></div>
+  <div class="pad">
+    <div class="fsec">
+      <div class="stitle">ENTER ORDER NUMBER</div>
+      <div class="tsearch"><input type="text" id="t-input" placeholder="e.g. EKH-20260001" style="margin:0"><button onclick="trackOrder()">TRACK</button></div>
+    </div>
+    <div id="t-result"></div>
+    <div class="stitle" style="margin-bottom:10px">RECENT ORDERS</div>
+    <div id="t-recent"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <button onclick="goTo('home')" id="nav-home" class="active">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+  </button>
+  <button onclick="goTo('fixtures')" id="nav-fixtures">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Fixtures
+  </button>
+  <button onclick="goTo('standings')" id="nav-standings">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Standings
+  </button>
+  <button onclick="goTo('players')" id="nav-players">
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Players
+  </button>
+  <button onclick="goTo('highlights')" id="nav-highlights">
+    <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Videos
+  </button>
+  <button onclick="goTo('store')" id="nav-store" style="position:relative">
+    <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    <span class="badge" id="cart-badge" style="display:none">0</span>Store
+  </button>
+</nav>
+
+<script>
+var WA='265991234567';
+var ci=0,ss={},sp='airtel';
+var cart=JSON.parse(localStorage.getItem('ekh_cart')||'[]');
+var ords=JSON.parse(localStorage.getItem('ekh_orders')||'[]');
+var taps=0,ttimer=null;
+
+var PRODS=[
+  {id:1,name:'HOME JERSEY',sub:'WHITE & GOLD · COWGIRLS · 2025',price:25000,icon:'👕',img:'kit-home.jpg',sizes:['S','M','L','XL','XXL']},
+  {id:2,name:'AWAY JERSEY',sub:'OLIVE GOLD · COWBOYS · 2025',price:25000,icon:'👕',img:'kit-away.jpg',sizes:['S','M','L','XL','XXL']},
+  {id:3,name:'3RD JERSEY',sub:'PURPLE · COWBOYS · 2025',price:25000,icon:'👕',img:'kit-third.jpg',sizes:['S','M','L','XL','XXL']}
+];
+
+var SD=[
+  {pos:1,name:'Mighty Wanderers',p:6,w:4,d:1,l:1,gf:13,ga:4,gd:9,pts:13},
+  {pos:2,name:'Silver Strikers',p:6,w:4,d:1,l:1,gf:10,ga:2,gd:8,pts:13},
+  {pos:3,name:'Blue Eagles',p:6,w:4,d:1,l:1,gf:8,ga:3,gd:5,pts:13},
+  {pos:4,name:'Masters FC',p:6,w:4,d:0,l:2,gf:9,ga:6,gd:3,pts:12},
+  {pos:5,name:'Ekhaya FC',p:6,w:3,d:1,l:2,gf:10,ga:5,gd:5,pts:10,hl:true},
+  {pos:6,name:'Big Bullets',p:6,w:2,d:4,l:0,gf:7,ga:5,gd:2,pts:10},
+  {pos:7,name:'Red Lions',p:6,w:2,d:3,l:1,gf:6,ga:3,gd:3,pts:9},
+  {pos:8,name:'Karonga United',p:6,w:2,d:2,l:2,gf:6,ga:8,gd:-2,pts:8},
+  {pos:9,name:'Moyale Barracks',p:6,w:2,d:2,l:2,gf:6,ga:9,gd:-3,pts:8},
+  {pos:10,name:'Mitundu Baptist',p:6,w:2,d:1,l:3,gf:5,ga:6,gd:-1,pts:7},
+  {pos:11,name:'Civo Utd',p:6,w:2,d:1,l:3,gf:4,ga:7,gd:-3,pts:7},
+  {pos:12,name:'MAFCO FC',p:6,w:1,d:3,l:2,gf:4,ga:4,gd:0,pts:6},
+  {pos:13,name:'Chitipa United',p:6,w:2,d:0,l:4,gf:4,ga:10,gd:-6,pts:6},
+  {pos:14,name:'Kamuzu Barracks',p:6,w:1,d:1,l:4,gf:5,ga:10,gd:-5,pts:4},
+  {pos:15,name:'Dedza Dynamos',p:6,w:1,d:1,l:4,gf:1,ga:10,gd:-9,pts:4},
+  {pos:16,name:'Creck Sporting',p:6,w:0,d:2,l:4,gf:3,ga:9,gd:-6,pts:2}
+];
+
+var UPF=[
+  {mw:'MW7',date:'27 Jun',home:'Mighty Wanderers',away:'Ekhaya FC',time:'08:30'},
+  {mw:'MW8',date:'19 Jul',home:'Ekhaya FC',away:'MAFCO FC',time:'08:30'},
+  {mw:'MW9',date:'26 Jul',home:'Mitundu Baptist',away:'Ekhaya FC',time:'08:30'},
+  {mw:'MW10',date:'9 Aug',home:'Ekhaya FC',away:'Big Bullets',time:'08:30'},
+  {mw:'MW11',date:'15 Aug',home:'Chitipa United',away:'Ekhaya FC',time:'08:30'},
+  {mw:'MW12',date:'22 Aug',home:'Ekhaya FC',away:'Dedza Dynamos',time:'08:30'},
+  {mw:'MW13',date:'5 Sep',home:'Silver Strikers',away:'Ekhaya FC',time:'08:30'},
+  {mw:'MW14',date:'13 Sep',home:'Creck Sporting',away:'Ekhaya FC',time:'08:30'},
+  {mw:'MW15',date:'19 Sep',home:'Ekhaya FC',away:'Karonga United',time:'08:30'},
+  {mw:'MW16',date:'10 Oct',home:'Ekhaya FC',away:'Kamuzu Barracks',time:'08:30'},
+  {mw:'MW17',date:'18 Oct',home:'Red Lions',away:'Ekhaya FC',time:'08:30'},
+  {mw:'MW18',date:'25 Oct',home:'Ekhaya FC',away:'Blue Eagles',time:'08:30'},
+  {mw:'MW19',date:'1 Nov',home:'MAFCO FC',away:'Ekhaya FC',time:'07:30'},
+  {mw:'MW20',date:'21 Nov',home:'Ekhaya FC',away:'Civo Utd',time:'07:30'},
+  {mw:'MW21',date:'28 Nov',home:'Masters FC',away:'Ekhaya FC',time:'07:30'},
+  {mw:'MW22',date:'6 Dec',home:'Ekhaya FC',away:'Mighty Wanderers',time:'07:30'},
+  {mw:'MW23',date:'12 Dec',home:'Moyale Barracks',away:'Ekhaya FC',time:'07:30'},
+  {mw:'MW24',date:'19 Dec',home:'Ekhaya FC',away:'Mitundu Baptist',time:'07:30'},
+  {mw:'MW25',date:'3 Jan',home:'Big Bullets',away:'Ekhaya FC',time:'08:30'},
+  {mw:'MW26',date:'16 Jan',home:'Ekhaya FC',away:'Chitipa United',time:'08:30'},
+  {mw:'MW27',date:'25 Jan',home:'Dedza Dynamos',away:'Ekhaya FC',time:'08:30'},
+  {mw:'MW28',date:'31 Jan',home:'Ekhaya FC',away:'Silver Strikers',time:'08:30'},
+  {mw:'MW29',date:'6 Feb',home:'Ekhaya FC',away:'Creck Sporting',time:'08:30'},
+  {mw:'MW30',date:'20 Feb',home:'Karonga United',away:'Ekhaya FC',time:'08:30'}
+];
+
+var RES=[
+  {mw:'MW6',date:'30 May',home:'Ekhaya FC',away:'Masters FC',score:'2-0',win:true},
+  {mw:'MW5',date:'23 May',home:'Kamuzu Barracks',away:'Ekhaya FC',score:'1-4',win:true},
+  {mw:'MW4',date:'16 May',home:'Ekhaya FC',away:'Moyale Barracks',score:'2-0',win:true},
+  {mw:'MW3',date:'9 May',home:'Civo Utd',away:'Ekhaya FC',score:'1-0',win:false},
+  {mw:'MW2',date:'2 May',home:'Ekhaya FC',away:'Red Lions',score:'1-1',win:false},
+  {mw:'MW1',date:'26 Apr',home:'Blue Eagles',away:'Ekhaya FC',score:'2-1',win:false}
+];
+
+var PL=[
+  {num:31,name:'Mkungula',pos:'GK',init:'MK'},
+  {num:17,name:'Hermas',pos:'GK',init:'HE'},
+  {num:99,name:'Waka',pos:'GK',init:'WA'},
+  {num:25,name:'Lumbe',pos:'DEF',init:'LU'},
+  {num:29,name:'Rukura',pos:'DEF',init:'RU'},
+  {num:47,name:'Malinda',pos:'DEF',init:'MA'},
+  {num:5,name:'Simbi',pos:'DEF',init:'SI'},
+  {num:42,name:'Chizinga',pos:'DEF',init:'CZ'},
+  {num:'',name:'Alick Lungu',pos:'DEF',init:'AL'},
+  {num:14,name:'Lameck (C)',pos:'MID',init:'LA'},
+  {num:7,name:'Nyirenda',pos:'MID',init:'NY'},
+  {num:21,name:'Mafaiti',pos:'MID',init:'MF'},
+  {num:4,name:'Salawira',pos:'MID',init:'SA'},
+  {num:16,name:'Saiwa',pos:'MID',init:'SW'},
+  {num:11,name:'C. Chunga',pos:'MID',init:'CC'},
+  {num:19,name:'Mphepo',pos:'MID',init:'MP'},
+  {num:8,name:'Banda',pos:'MID',init:'BA'},
+  {num:20,name:'Chihana',pos:'FWD',init:'CH'},
+  {num:98,name:'Mnyenyembe',pos:'FWD',init:'MN'},
+  {num:9,name:'Stambuli',pos:'FWD',init:'ST'},
+  {num:22,name:'Mateyu',pos:'FWD',init:'MT'},
+  {num:'',name:'Haji James',pos:'FWD',init:'HJ'}
+];
+
+var VIDEOS=[
+  {id:'ud9tITao6cA',title:'Kamuzu Barracks FC vs Ekhaya FC',desc:'TNM Super League 2025 Highlights',date:'18 May 2025'},
+  {id:'8dUeoz-B7lk',title:'Mighty Wanderers vs Ekhaya FC',desc:'FDH Bank Premiership Highlights',date:'7 Dec 2025'},
+  {id:'RKAGh1VTmrc',title:'FCB Nyasa Big Bullets 2-0 Ekhaya FC',desc:'TNM Super League Highlights',date:'15 Dec 2025'},
+  {id:'SeD73OMuXVE',title:'Ekhaya FC vs Creck Sporting',desc:'TNM Super League Highlights',date:'14 Jun 2025'},
+  {id:'oz30y3zKOdo',title:'Silver Strikers vs Ekhaya FC',desc:'TNM Super League Highlights',date:'26 Jul 2025'},
+  {id:'Mjt7mPkvPnE',title:'Mighty Wanderers vs Ekhaya FC',desc:'TNM Super League Highlights',date:'15 Jul 2025'}
+];
+
+function secretAdmin(){
+  taps++;
+  if(ttimer) clearTimeout(ttimer);
+  if(taps>=5){taps=0;window.location.href='admin.html';return;}
+  ttimer=setTimeout(function(){taps=0;},2000);
+}
+
+function goTo(s){
+  document.querySelectorAll('.screen').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('active');});
+  document.getElementById(s).classList.add('active');
+  var nb=document.getElementById('nav-'+s);
+  if(nb) nb.classList.add('active');
+  if(s==='cart') renderCart();
+  if(s==='checkout') renderCoSummary();
+  if(s==='tracking') renderRecent();
+  if(s==='store'){setTimeout(function(){buildCarousel();posTrack();},60);}
+  if(s==='standings') renderStandings();
+  if(s==='players') renderPlayers('ALL');
+  if(s==='fixtures'){renderUpcoming();renderResults();}
+  if(s==='highlights') renderHighlights();
+}
+
+function showFTab(t){
+  document.getElementById('ftab-up').style.display=t==='up'?'block':'none';
+  document.getElementById('ftab-res').style.display=t==='res'?'block':'none';
+  document.getElementById('tab-up').className='tab'+(t==='up'?' active':'');
+  document.getElementById('tab-res').className='tab'+(t==='res'?' active':'');
+}
+
+function renderUpcoming(){
+  var h='';
+  UPF.forEach(function(m){
+    var e=m.home==='Ekhaya FC'||m.away==='Ekhaya FC';
+    h+='<div class="frow"><div><div class="mwtag">'+(m.mw||'')+'</div><div class="fdate">'+m.date+'</div></div>'
+      +'<div style="flex:1;padding:0 8px"><div class="fmatch" style="'+(e?'color:#c9a84c;font-weight:800':'')+'">'+m.home+' vs '+m.away+'</div>'
+      +'<div class="fcomp">FDH BANK PREMIERSHIP</div></div>'
+      +'<div class="fright" style="color:#999">'+m.time+'</div></div>';
+  });
+  document.getElementById('upcoming-list').innerHTML=h;
+}
+
+function renderResults(){
+  var h='';
+  RES.forEach(function(r){
+    h+='<div class="frow"><div><div class="mwtag">'+(r.mw||'')+'</div><div class="fdate">'+r.date+'</div></div>'
+      +'<div style="flex:1;padding:0 8px"><div class="fmatch">'+r.home+' vs '+r.away+'</div>'
+      +'<div class="fcomp">FDH BANK PREMIERSHIP</div></div>'
+      +'<div class="fright" style="color:'+(r.win?'#2e7d32':'#c62828')+'">'+r.score+'</div></div>';
+  });
+  document.getElementById('results-list').innerHTML=h;
+}
+
+function renderStandings(){
+  var h='';
+  SD.forEach(function(t){
+    var gd=t.gd>0?'+'+t.gd:t.gd;
+    h+='<tr'+(t.hl?' class="hl"':'')+'><td>'+t.pos+'</td><td>'+t.name+'</td>'
+      +'<td>'+t.p+'</td><td>'+t.w+'</td><td>'+t.d+'</td><td>'+t.l+'</td>'
+      +'<td>'+gd+'</td><td><strong>'+t.pts+'</strong></td></tr>';
+  });
+  document.getElementById('standings-body').innerHTML=h;
+}
+
+function renderPlayers(f){
+  var pl=f==='ALL'?PL:PL.filter(function(p){return p.pos===f;});
+  var h='';
+  pl.forEach(function(p){
+    h+='<div class="pcard"><div class="pnum">'+(p.num||'')+'</div>'
+      +'<div class="pavatar">'+p.init+'</div>'
+      +'<div class="pname">'+p.name+'</div>'
+      +'<span class="ppos">'+p.pos+'</span></div>';
+  });
+  document.getElementById('players-grid').innerHTML=h;
+}
+
+function filterP(pos,btn){
+  document.querySelectorAll('#ptabs .tab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  renderPlayers(pos);
+}
+
+function renderHighlights(){
+  var el=document.getElementById('highlights-list');
+  if(!el) return;
+  el.innerHTML=VIDEOS.map(function(v){
+    return '<div class="vid-card" onclick="playVideo(\''+v.id+'\')">'
+      +'<div class="vid-thumb">'
+      +'<img src="https://img.youtube.com/vi/'+v.id+'/hqdefault.jpg" onerror="this.style.background=\'#1a1a1a\'">'
+      +'<div class="vid-play"><div></div></div></div>'
+      +'<div class="vid-body"><div class="vid-title">'+v.title+'</div>'
+      +'<div class="vid-desc">'+v.desc+'</div>'
+      +'<div class="vid-date">'+v.date+'</div></div></div>';
+  }).join('');
+}
+
+function playVideo(id){
+  var url='https://www.youtube.com/watch?v='+id;
+  if(window.cordova&&cordova.InAppBrowser) cordova.InAppBrowser.open(url,'_system');
+  else window.open(url,'_blank');
+}
+
+function openLink(url){
+  if(window.cordova&&cordova.InAppBrowser) cordova.InAppBrowser.open(url,'_blank','location=yes');
+  else window.open(url,'_blank');
+}
+
+function buildCarousel(){
+  var track=document.getElementById('ctrack');
+  var dots=document.getElementById('cdots');
+  if(!track||!dots) return;
+  track.innerHTML='';dots.innerHTML='';
+  PRODS.forEach(function(p,i){
+    var slide=document.createElement('div');
+    slide.className='kslide'+(i===ci?' active':Math.abs(i-ci)===1?' side':'');
+    slide.innerHTML='<div class="kimg"><img src="'+p.img+'" alt="'+p.name+'" onerror="this.style.display=\'none\'"></div>';
+    (function(idx){slide.onclick=function(){if(idx!==ci){ci=idx;updateCarousel();}};})(i);
+    track.appendChild(slide);
+    var dot=document.createElement('div');
+    dot.className='dot'+(i===ci?' active':'');
+    (function(idx){dot.onclick=function(){ci=idx;updateCarousel();};})(i);
+    dots.appendChild(dot);
+  });
+  posTrack();renderPInfo();
+}
+
+function posTrack(){
+  var track=document.getElementById('ctrack');
+  var stage=document.getElementById('cstage');
+  if(!track||!stage) return;
+  var sw=stage.offsetWidth||360;
+  track.style.transform='translateX('+(sw/2-ci*220-100)+'px)';
+  track.style.gap='20px';
+}
+
+function updateCarousel(){
+  document.querySelectorAll('.kslide').forEach(function(s,i){
+    s.className='kslide'+(i===ci?' active':Math.abs(i-ci)===1?' side':'');
+  });
+  document.querySelectorAll('.dot').forEach(function(d,i){d.className='dot'+(i===ci?' active':'');});
+  posTrack();renderPInfo();
+}
+
+function prevSlide(){if(ci>0){ci--;updateCarousel();}}
+function nextSlide(){if(ci<PRODS.length-1){ci++;updateCarousel();}}
+
+document.addEventListener('touchstart',function(e){window._tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',function(e){
+  var dx=e.changedTouches[0].clientX-window._tx;
+  if(Math.abs(dx)>40&&document.getElementById('store').classList.contains('active')){
+    if(dx<0)nextSlide();else prevSlide();
+  }
+},{passive:true});
+
+function renderPInfo(){
+  var p=PRODS[ci];
+  var prices=JSON.parse(localStorage.getItem('ekh_prices')||'{}');
+  var price=prices[p.id]||p.price;
+  var sel=ss[p.id]||p.sizes[0];
+  var sb=p.sizes.map(function(s){
+    return '<button class="sbtn'+(s===sel?' sel':'')+'" onclick="selSize('+p.id+',\''+s+'\')">'+s+'</button>';
+  }).join('');
+  document.getElementById('pinfo').innerHTML=
+    '<div class="pname2">'+p.name+'</div><div class="psub">'+p.sub+'</div>'
+    +'<div class="pprice">MWK '+price.toLocaleString()+'</div>'
+    +'<div class="psizes">'+sb+'</div>'
+    +'<button class="btn btn-g" id="add-btn" onclick="addToCart('+p.id+')">ADD TO CART</button>';
+}
+
+function selSize(pid,s){ss[pid]=s;renderPInfo();}
+
+function addToCart(pid){
+  var p=PRODS.find(function(x){return x.id===pid;});
+  var prices=JSON.parse(localStorage.getItem('ekh_prices')||'{}');
+  var price=prices[pid]||p.price;
+  var size=ss[pid]||p.sizes[0];
+  var ex=cart.find(function(i){return i.id===pid&&i.size===size;});
+  if(ex) ex.qty++; else cart.push({id:pid,name:p.name,price:price,icon:p.icon,size:size,qty:1});
+  localStorage.setItem('ekh_cart',JSON.stringify(cart));
+  updateBadge();
+  var btn=document.getElementById('add-btn');
+  if(btn){btn.textContent='ADDED! ✓';setTimeout(function(){btn.textContent='ADD TO CART';},1200);}
+}
+
+function updateBadge(){
+  var t=cart.reduce(function(s,i){return s+i.qty;},0);
+  var b=document.getElementById('cart-badge');
+  if(b){b.textContent=t;b.style.display=t?'flex':'none';}
+}
+
+function renderCart(){
+  var el=document.getElementById('cart-content');
+  if(!cart.length){
+    el.innerHTML='<div class="empty"><div>🛒</div><div style="font-size:14px;font-weight:700;color:#999">Cart is empty</div>'
+      +'<button class="btn btn-o" style="margin-top:14px" onclick="goTo(\'store\')">GO TO STORE</button></div>';
+    return;
+  }
+  var total=cart.reduce(function(s,i){return s+(i.price*i.qty);},0);
+  var h=cart.map(function(item,i){
+    return '<div class="cicard"><div style="display:flex;gap:10px;align-items:center">'
+      +'<div class="ciicon">'+item.icon+'</div>'
+      +'<div><div style="font-size:13px;font-weight:700">'+item.name+'</div>'
+      +'<div style="font-size:11px;color:#999">Size: '+item.size+' · Qty: '+item.qty+'</div>'
+      +'<div style="font-size:13px;font-weight:800;color:#c9a84c">MWK '+(item.price*item.qty).toLocaleString()+'</div></div></div>'
+      +'<button class="rmbtn" onclick="removeItem('+i+')">✕</button></div>';
+  }).join('');
+  h+='<div class="ctbox"><span style="font-weight:700">TOTAL</span>'
+    +'<span style="font-size:19px;font-weight:900;color:#c9a84c">MWK '+total.toLocaleString()+'</span></div>';
+  h+='<button class="btn btn-g" onclick="goTo(\'checkout\')">CHECKOUT</button>';
+  el.innerHTML=h;
+}
+
+function removeItem(i){
+  cart.splice(i,1);
+  localStorage.setItem('ekh_cart',JSON.stringify(cart));
+  updateBadge();renderCart();
+}
+
+function selPay(t){
+  sp=t;
+  ['airtel','mpamba','cash','wa'].forEach(function(x){
+    document.getElementById('pay-'+x).classList.toggle('sel',x===t);
+    document.getElementById('instr-'+x).classList.toggle('show',x===t);
+  });
+}
+
+function renderCoSummary(){
+  var el=document.getElementById('co-summary');
+  if(!cart.length){el.innerHTML='<p style="color:#999;font-size:13px">No items</p>';return;}
+  var total=cart.reduce(function(s,i){return s+(i.price*i.qty);},0);
+  var h=cart.map(function(i){
+    return '<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #f5ead0">'
+      +'<span>'+i.name+' x'+i.qty+'</span><span style="font-weight:700;color:#c9a84c">MWK '+(i.price*i.qty).toLocaleString()+'</span></div>';
+  }).join('');
+  h+='<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:15px;font-weight:800">'
+    +'<span>TOTAL</span><span style="color:#c9a84c">MWK '+total.toLocaleString()+'</span></div>';
+  el.innerHTML=h;
+}
+
+function placeOrder(){
+  var name=document.getElementById('c-name').value.trim();
+  var phone=document.getElementById('c-phone').value.trim();
+  var loc=document.getElementById('c-loc').value.trim();
+  var notes=document.getElementById('c-notes').value.trim();
+  if(!name||!phone||!loc){alert('Please fill in name, phone and location.');return;}
+  if(!cart.length){alert('Your cart is empty!');return;}
+  var num='EKH-'+new Date().getFullYear()+String(ords.length+1).padStart(4,'0');
+  var total=cart.reduce(function(s,i){return s+(i.price*i.qty);},0);
+  var order={orderNum:num,date:new Date().toLocaleString(),customer:{name:name,phone:phone,location:loc,notes:notes},
+    items:cart.map(function(i){return Object.assign({},i);}),total:total,payment:sp,status:'pending'};
+  ords.unshift(order);
+  localStorage.setItem('ekh_orders',JSON.stringify(ords.slice(0,50)));
+  cart=[];localStorage.setItem('ekh_cart',JSON.stringify(cart));
+  updateBadge();
+  alert('Order placed!\n\nOrder #: '+num+'\n\nWe will contact you on '+phone+' to confirm.');
+  document.getElementById('t-input').value=num;
+  goTo('tracking');setTimeout(trackOrder,300);
+}
+
+function sendWA(){
+  var name=document.getElementById('c-name').value.trim()||'Customer';
+  var phone=document.getElementById('c-phone').value.trim()||'N/A';
+  var loc=document.getElementById('c-loc').value.trim()||'N/A';
+  var notes=document.getElementById('c-notes').value.trim();
+  var pl={airtel:'Airtel Money',mpamba:'TNM Mpamba',cash:'Cash on Delivery',wa:'Via WhatsApp'};
+  var lines=cart.map(function(i){return '- '+i.name+' ('+i.size+') x'+i.qty+' = MWK '+(i.price*i.qty).toLocaleString();}).join('\n');
+  var total=cart.reduce(function(s,i){return s+(i.price*i.qty);},0);
+  var msg='🐂 *EKHAYA FC STORE ORDER*\n\n👤 *Name:* '+name+'\n📱 *Phone:* '+phone+'\n📍 *Location:* '+loc
+    +'\n💳 *Payment:* '+pl[sp]+(notes?'\n📝 *Notes:* '+notes:'')
+    +'\n\n*ITEMS:*\n'+lines+'\n\n💰 *TOTAL: MWK '+total.toLocaleString()+'*\n\nPlease confirm. COWBOYS! 🐂⚽';
+  var url='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
+  if(window.cordova&&cordova.InAppBrowser) cordova.InAppBrowser.open(url,'_system');
+  else window.open(url,'_blank');
+}
+
+function trackOrder(){
+  var num=document.getElementById('t-input').value.trim().toUpperCase();
+  var el=document.getElementById('t-result');
+  ords=JSON.parse(localStorage.getItem('ekh_orders')||'[]');
+  var o=ords.find(function(x){return x.orderNum===num;});
+  if(!o){el.innerHTML='<div class="empty"><div>🔍</div><div style="font-size:13px;color:#999">Order "'+num+'" not found</div></div>';return;}
+  el.innerHTML=tCard(o);
+}
+
+function tCard(o){
+  var sts=['pending','confirmed','delivered'];
+  var ico=['📋','✅','📦'];
+  var lbl=['Placed','Confirmed','Delivered'];
+  var si=sts.indexOf(o.status);
+  var fp=[0,50,100][si]||0;
+  var steps=sts.map(function(s,i){
+    return '<div class="step"><div class="scirc'+(i<=si?' done':'')+'">'+ico[i]+'</div>'
+      +'<div class="slabel'+(i<=si?' done':'')+'">'+lbl[i]+'</div></div>';
+  }).join('');
+  var pl={airtel:'Airtel Money',mpamba:'TNM Mpamba',cash:'Cash',wa:'WhatsApp'};
+  return '<div class="tcard"><div style="font-size:11px;color:#999;margin-bottom:3px">'+o.orderNum+' · '+o.date+'</div>'
+    +'<div style="font-size:14px;font-weight:700;margin-bottom:3px">'+o.items.map(function(i){return i.name+' x'+i.qty;}).join(' · ')+'</div>'
+    +'<div style="font-size:15px;font-weight:800;color:#c9a84c;margin-bottom:5px">MWK '+o.total.toLocaleString()+'</div>'
+    +'<span class="pbadge">💳 '+(pl[o.payment]||o.payment)+'</span>'
+    +'<div style="position:relative"><div class="ssteps">'+steps+'</div>'
+    +'<div class="sline" style="width:calc('+fp+'% - 28px)"></div></div></div>';
+}
+
+function renderRecent(){
+  ords=JSON.parse(localStorage.getItem('ekh_orders')||'[]');
+  var el=document.getElementById('t-recent');
+  if(!ords.length){el.innerHTML='<div style="font-size:13px;color:#ccc;text-align:center;padding:20px">No orders yet</div>';return;}
+  el.innerHTML=ords.slice(0,3).map(tCard).join('');
+}
+
+function init(){
+  updateBadge();renderStandings();renderPlayers('ALL');renderUpcoming();renderResults();buildCarousel();renderHighlights();
+}
+document.addEventListener('deviceready',init,false);
+init();
+</script>
+</body>
+</html>

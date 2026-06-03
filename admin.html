@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ekhaya FC Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#fffdf5;color:#1a1a1a;max-width:480px;margin:0 auto;min-height:100vh}
+.topbar{background:linear-gradient(135deg,#c9a84c,#e8c96d);padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:16px;font-weight:800;color:#fff;letter-spacing:2px}
+.topbar button{background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.screen{display:none;padding:16px 16px 80px}
+.screen.active{display:block}
+.card{background:#fff;border:1px solid #e8d9a0;border-radius:12px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#c9a84c,#fff8e7,#c9a84c)}
+.card-title{font-size:11px;font-weight:800;color:#c9a84c;letter-spacing:2px;margin-bottom:12px}
+label{font-size:11px;color:#c9a84c;letter-spacing:1px;font-weight:700;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px 12px;background:#fffdf5;border:1px solid #e8d9a0;border-radius:8px;font-size:13px;color:#1a1a1a;margin-bottom:10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#c9a84c}
+textarea{resize:none}
+.btn-gold{display:block;width:100%;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;text-align:center;background:linear-gradient(135deg,#c9a84c,#e8c96d);color:#fff;letter-spacing:1px;margin-top:4px}
+.btn-red{display:block;width:100%;padding:10px;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;background:#ffebee;color:#c62828;margin-top:6px}
+.btn-sm{padding:5px 12px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-confirm{background:#e8f5e9;color:#2e7d32}
+.btn-deliver{background:#e3f2fd;color:#1565c0}
+.btn-delete{background:#ffebee;color:#c62828}
+.btn-edit{background:#fff8e7;color:#b8860b}
+.order-card{background:#fff;border:1px solid #e8d9a0;border-radius:12px;padding:14px;margin-bottom:10px}
+.order-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.status-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;margin-bottom:6px}
+.s-pending{background:#fff8e7;color:#b8860b}
+.s-confirmed{background:#e8f5e9;color:#2e7d32}
+.s-delivered{background:#e3f2fd;color:#1565c0}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-box{background:#fff;border:1px solid #e8d9a0;border-radius:12px;padding:14px;text-align:center}
+.stat-num{font-size:22px;font-weight:900;color:#c9a84c}
+.stat-label{font-size:10px;color:#999;margin-top:4px;letter-spacing:1px}
+.table-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5ead0}
+.table-row:last-child{border:none}
+.table-row input{margin:0;padding:6px 8px;font-size:12px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:2px solid #c9a84c;display:flex;z-index:100}
+nav button{flex:1;padding:8px 2px 6px;background:none;border:none;font-size:9px;color:#aaa;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+nav button.active{color:#c9a84c}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{background:#fff;border:1px solid #e8d9a0;border-radius:20px;padding:32px 24px;width:100%;max-width:360px;text-align:center}
+.login-logo{width:80px;height:80px;border-radius:50%;object-fit:contain;background:#fffdf0;padding:6px;margin:0 auto 16px;display:block;border:2px solid #e8d9a0}
+.empty{text-align:center;padding:30px;color:#ccc;font-size:13px}
+.news-item{background:#fff;border:1px solid #e8d9a0;border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.news-item-text{font-size:13px;font-weight:600;flex:1;line-height:1.4}
+.news-item-date{font-size:11px;color:#999;margin-top:2px}
+.fixture-item{background:#fff;border:1px solid #e8d9a0;border-radius:10px;padding:10px;margin-bottom:8px}
+.fixture-item-title{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:2px}
+.fixture-item-meta{font-size:11px;color:#999}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-box">
+    <img src="logo.png" class="login-logo" onerror="this.style.display='none'" alt="Ekhaya FC">
+    <h2 style="font-size:18px;font-weight:800;letter-spacing:2px;margin-bottom:4px">ADMIN PANEL</h2>
+    <p style="font-size:12px;color:#999;margin-bottom:20px">Ekhaya FC Management</p>
+    <label>PASSWORD</label>
+    <input type="password" id="admin-pass" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn-gold" onclick="login()">LOGIN</button>
+    <p style="font-size:11px;color:#ccc;margin-top:10px">Default: ekhaya2025</p>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app" style="display:none">
+  <div class="topbar">
+    <img src="logo.png" style="width:36px;height:36px;border-radius:50%;object-fit:contain;background:#fff;padding:3px" onerror="this.style.display='none'"><h1 style="font-size:15px">ADMIN PANEL</h1>
+    <button onclick="logout()">LOGOUT</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="screen active">
+    <div class="stats-grid" id="stats" style="margin-top:16px"></div>
+    <div class="card">
+      <div class="card-title">RECENT ORDERS</div>
+      <div id="recent-orders-dash"></div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div id="orders" class="screen">
+    <select id="filter-status" onchange="renderOrders()" style="margin-top:16px;margin-bottom:12px">
+      <option value="all">All Orders</option>
+      <option value="pending">Pending</option>
+      <option value="confirmed">Confirmed</option>
+      <option value="delivered">Delivered</option>
+    </select>
+    <div id="orders-list"></div>
+  </div>
+
+  <!-- EDIT CONTENT -->
+  <div id="content" class="screen">
+    <div style="margin-top:16px">
+
+      <!-- PRICES -->
+      <div class="card">
+        <div class="card-title">JERSEY PRICES (MWK)</div>
+        <div id="price-form"></div>
+        <button class="btn-gold" onclick="savePrices()">SAVE PRICES</button>
+      </div>
+
+      <!-- STANDINGS -->
+      <div class="card">
+        <div class="card-title">EDIT STANDINGS</div>
+        <p style="font-size:12px;color:#999;margin-bottom:10px">Edit points for any team</p>
+        <div id="standings-edit"></div>
+        <button class="btn-gold" onclick="saveStandings()">SAVE STANDINGS</button>
+      </div>
+
+      <!-- FIXTURES -->
+      <div class="card">
+        <div class="card-title">ADD UPCOMING FIXTURE</div>
+        <label>MATCHWEEK</label>
+        <input type="text" id="fix-mw" placeholder="e.g. MW7">
+        <label>DATE</label>
+        <input type="text" id="fix-date" placeholder="e.g. 27 Jun">
+        <label>HOME TEAM</label>
+        <input type="text" id="fix-home" placeholder="e.g. Ekhaya FC">
+        <label>AWAY TEAM</label>
+        <input type="text" id="fix-away" placeholder="e.g. Masters FC">
+        <label>TIME</label>
+        <input type="text" id="fix-time" placeholder="e.g. 08:30">
+        <button class="btn-gold" onclick="addFixture()">ADD FIXTURE</button>
+        <div style="margin-top:12px;font-size:11px;color:#c9a84c;font-weight:800;letter-spacing:2px;margin-bottom:8px">CURRENT FIXTURES</div>
+        <div id="fixtures-list"></div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="card">
+        <div class="card-title">ADD RESULT</div>
+        <label>MATCHWEEK</label>
+        <input type="text" id="res-mw" placeholder="e.g. MW6">
+        <label>DATE</label>
+        <input type="text" id="res-date" placeholder="e.g. 30 May">
+        <label>HOME TEAM</label>
+        <input type="text" id="res-home" placeholder="e.g. Ekhaya FC">
+        <label>AWAY TEAM</label>
+        <input type="text" id="res-away" placeholder="e.g. Masters FC">
+        <label>SCORE (home-away)</label>
+        <input type="text" id="res-score" placeholder="e.g. 2-0">
+        <button class="btn-gold" onclick="addResult()">ADD RESULT</button>
+        <div style="margin-top:12px;font-size:11px;color:#c9a84c;font-weight:800;letter-spacing:2px;margin-bottom:8px">RECENT RESULTS</div>
+        <div id="results-list-admin"></div>
+      </div>
+
+      <!-- NEWS -->
+      <div class="card">
+        <div class="card-title">ADD NEWS</div>
+        <label>HEADLINE</label>
+        <input type="text" id="news-title" placeholder="e.g. Ekhaya FC signs new striker">
+        <label>CATEGORY</label>
+        <select id="news-tag">
+          <option>SIGNING</option>
+          <option>MATCH REPORT</option>
+          <option>FIXTURES</option>
+          <option>STORE</option>
+          <option>NEWS</option>
+          <option>SQUAD</option>
+        </select>
+        <label>DATE</label>
+        <input type="text" id="news-date" placeholder="e.g. 28 May 2026">
+        <label>ICON</label>
+        <select id="news-icon">
+          <option value="📰">📰 News</option>
+          <option value="🏆">🏆 Trophy</option>
+          <option value="⚽">⚽ Football</option>
+          <option value="👕">👕 Jersey</option>
+          <option value="🏅">🏅 Medal</option>
+        </select>
+        <button class="btn-gold" onclick="addNews()">ADD NEWS</button>
+        <div style="margin-top:12px;font-size:11px;color:#c9a84c;font-weight:800;letter-spacing:2px;margin-bottom:8px">CURRENT NEWS</div>
+        <div id="news-list-admin"></div>
+      </div>
+
+      <!-- LATEST RESULT on home -->
+      <div class="card">
+        <div class="card-title">UPDATE HOME SCREEN RESULT</div>
+        <label>HOME TEAM</label>
+        <input type="text" id="lr-home" placeholder="e.g. Kamuzu Barracks">
+        <label>AWAY TEAM</label>
+        <input type="text" id="lr-away" placeholder="e.g. Ekhaya FC">
+        <label>SCORE</label>
+        <input type="text" id="lr-score" placeholder="e.g. 1-4">
+        <label>MATCHWEEK & DATE</label>
+        <input type="text" id="lr-meta" placeholder="e.g. MW5 · 23 May 2026">
+        <button class="btn-gold" onclick="saveLatestResult()">UPDATE RESULT</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settings" class="screen">
+    <div style="margin-top:16px">
+      <div class="card">
+        <div class="card-title">CHANGE ADMIN PASSWORD</div>
+        <label>NEW PASSWORD</label>
+        <input type="password" id="new-pass" placeholder="Enter new password">
+        <label>CONFIRM PASSWORD</label>
+        <input type="password" id="confirm-pass" placeholder="Confirm new password">
+        <button class="btn-gold" onclick="changePassword()">CHANGE PASSWORD</button>
+      </div>
+      <div class="card">
+        <div class="card-title">DANGER ZONE</div>
+        <button class="btn-red" onclick="clearOrders()">🗑 Clear All Orders</button>
+        <button class="btn-red" onclick="clearNews()">🗑 Clear Custom News</button>
+        <button class="btn-red" onclick="resetAll()">⚠️ Reset All App Data</button>
+      </div>
+      <div class="card">
+        <div class="card-title">BACK TO APP</div>
+        <button class="btn-gold" onclick="window.location.href='index.html'">← GO TO MAIN APP</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- NAV -->
+<nav id="admin-nav" style="display:none">
+  <button onclick="goTo('dashboard')" id="nav-dashboard" class="active">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </button>
+  <button onclick="goTo('orders')" id="nav-orders">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    Orders
+  </button>
+  <button onclick="goTo('content')" id="nav-content">
+    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    Edit
+  </button>
+  <button onclick="goTo('settings')" id="nav-settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<script>
+var adminPass = localStorage.getItem('ekh_admin_pass') || 'ekhaya2025';
+var orders = JSON.parse(localStorage.getItem('ekh_orders') || '[]');
+
+var defaultStandings = [
+  {pos:1,name:'Masters FC',p:5,w:4,d:0,l:1,gf:9,ga:4,gd:5,pts:12},
+  {pos:2,name:'Silver Strikers',p:5,w:3,d:1,l:1,gf:9,ga:2,gd:7,pts:10},
+  {pos:3,name:'Blue Eagles',p:5,w:3,d:1,l:1,gf:6,ga:3,gd:3,pts:10},
+  {pos:4,name:'Red Lions',p:5,w:2,d:3,l:0,gf:6,ga:2,gd:4,pts:9},
+  {pos:5,name:'FCB Nyasa Big Bullets',p:5,w:2,d:3,l:0,gf:6,ga:4,gd:2,pts:9},
+  {pos:6,name:'Ekhaya FC',p:5,w:2,d:1,l:2,gf:8,ga:5,gd:3,pts:7,highlight:true},
+  {pos:7,name:'Mighty Wanderers',p:4,w:2,d:1,l:1,gf:5,ga:3,gd:2,pts:7},
+  {pos:8,name:'Civil Service United',p:5,w:2,d:1,l:2,gf:4,ga:4,gd:0,pts:7},
+  {pos:9,name:'Moyale Barracks',p:5,w:2,d:1,l:2,gf:5,ga:8,gd:-3,pts:7},
+  {pos:10,name:'MAFCO FC',p:5,w:1,d:3,l:1,gf:4,ga:3,gd:1,pts:6},
+  {pos:11,name:'Chitipa United',p:5,w:2,d:0,l:3,gf:4,ga:6,gd:-2,pts:6},
+  {pos:12,name:'Karonga United',p:4,w:1,d:2,l:1,gf:4,ga:4,gd:0,pts:5},
+  {pos:13,name:'Creck Sporting',p:5,w:1,d:2,l:2,gf:3,ga:4,gd:-1,pts:5},
+  {pos:14,name:'Luanar Mitundu',p:5,w:1,d:1,l:3,gf:2,ga:6,gd:-4,pts:4},
+  {pos:15,name:'Kamuzu Barracks',p:5,w:0,d:1,l:4,gf:2,ga:9,gd:-7,pts:1},
+  {pos:16,name:'Goshen City Dedza Dynamos',p:5,w:0,d:1,l:4,gf:0,ga:10,gd:-10,pts:1}
+];
+
+var defaultFixtures = [
+  {mw:'MW6',date:'30 May',home:'Ekhaya FC',away:'Masters FC',time:'08:30'},
+  {mw:'MW7',date:'27 Jun',home:'Mighty Wanderers',away:'Ekhaya FC',time:'08:30'},
+  {mw:'MW8',date:'19 Jul',home:'Ekhaya FC',away:'MAFCO FC',time:'08:30'},
+  {mw:'MW9',date:'26 Jul',home:'Luanar Mitundu',away:'Ekhaya FC',time:'08:30'},
+  {mw:'MW10',date:'9 Aug',home:'Ekhaya FC',away:'Big Bullets',time:'08:30'}
+];
+
+var defaultResults = [
+  {mw:'MW5',date:'23 May',home:'Kamuzu Barracks',away:'Ekhaya FC',score:'1-4',win:true},
+  {mw:'MW4',date:'16 May',home:'Ekhaya FC',away:'Moyale Barracks',score:'2-0',win:true},
+  {mw:'MW3',date:'9 May',home:'Civil Service Utd',away:'Ekhaya FC',score:'1-0',win:false},
+  {mw:'MW2',date:'2 May',home:'Ekhaya FC',away:'Red Lions',score:'1-1',win:false},
+  {mw:'MW1',date:'26 Apr',home:'Blue Eagles',away:'Ekhaya FC',score:'2-1',win:false}
+];
+
+function login() {
+  var pass = document.getElementById('admin-pass').value;
+  if (pass === adminPass) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-app').style.display = 'block';
+    document.getElementById('admin-nav').style.display = 'flex';
+    renderDashboard(); renderOrders(); renderStandingsEdit();
+    renderFixturesList(); renderResultsList(); renderNewsList();
+    renderPriceForm();
+  } else { alert('Wrong password!'); }
+}
+
+function logout() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('admin-app').style.display = 'none';
+  document.getElementById('admin-nav').style.display = 'none';
+  document.getElementById('admin-pass').value = '';
+}
+
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.querySelectorAll('nav button').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById(screen).classList.add('active');
+  document.getElementById('nav-' + screen).classList.add('active');
+}
+
+// ── DASHBOARD ──
+function renderDashboard() {
+  orders = JSON.parse(localStorage.getItem('ekh_orders') || '[]');
+  var total = orders.reduce(function(s,o){return s+o.total;},0);
+  var pending = orders.filter(function(o){return o.status==='pending';}).length;
+  var delivered = orders.filter(function(o){return o.status==='delivered';}).length;
+  document.getElementById('stats').innerHTML =
+    '<div class="stat-box"><div class="stat-num">'+orders.length+'</div><div class="stat-label">TOTAL ORDERS</div></div>'
+    +'<div class="stat-box"><div class="stat-num">MWK '+(total/1000).toFixed(0)+'K</div><div class="stat-label">TOTAL SALES</div></div>'
+    +'<div class="stat-box"><div class="stat-num">'+pending+'</div><div class="stat-label">PENDING</div></div>'
+    +'<div class="stat-box"><div class="stat-num">'+delivered+'</div><div class="stat-label">DELIVERED</div></div>';
+  var recent = orders.slice(0,5);
+  document.getElementById('recent-orders-dash').innerHTML = recent.length
+    ? recent.map(orderCard).join('') : '<div class="empty">No orders yet</div>';
+}
+
+// ── ORDERS ──
+function renderOrders() {
+  orders = JSON.parse(localStorage.getItem('ekh_orders') || '[]');
+  var filter = document.getElementById('filter-status').value;
+  var filtered = filter === 'all' ? orders : orders.filter(function(o){return o.status===filter;});
+  document.getElementById('orders-list').innerHTML = filtered.length
+    ? filtered.map(orderCard).join('') : '<div class="empty">No '+filter+' orders</div>';
+}
+
+function orderCard(o) {
+  var sc = {pending:'s-pending',confirmed:'s-confirmed',delivered:'s-delivered'};
+  var st = {pending:'Pending',confirmed:'Confirmed',delivered:'Delivered'};
+  var pl = {airtel:'Airtel Money',mpamba:'TNM Mpamba',cash:'Cash',wa:'WhatsApp'};
+  return '<div class="order-card">'
+    +'<div style="font-size:11px;color:#999">'+o.orderNum+' · '+o.date+'</div>'
+    +'<div style="font-size:14px;font-weight:700;margin:4px 0">'+(o.customer?o.customer.name:'Unknown')+' · '+(o.customer?o.customer.phone:'')+'</div>'
+    +'<div style="font-size:12px;color:#666">'+o.items.map(function(i){return i.name+' x'+i.qty;}).join(', ')+'</div>'
+    +'<div style="font-size:12px;color:#999;margin:2px 0">📍 '+(o.customer?o.customer.location:'')+'  💳 '+(pl[o.payment]||o.payment)+'</div>'
+    +'<div style="font-size:15px;font-weight:800;color:#c9a84c;margin:4px 0">MWK '+o.total.toLocaleString()+'</div>'
+    +'<span class="status-badge '+(sc[o.status]||'s-pending')+'">'+(st[o.status]||'Pending')+'</span>'
+    +'<div class="order-actions">'
+    +'<button class="btn-sm btn-confirm" onclick="updateStatus(\''+o.orderNum+'\',\'confirmed\')">✅ Confirm</button>'
+    +'<button class="btn-sm btn-deliver" onclick="updateStatus(\''+o.orderNum+'\',\'delivered\')">📦 Delivered</button>'
+    +'<button class="btn-sm btn-delete" onclick="deleteOrder(\''+o.orderNum+'\')">🗑 Delete</button>'
+    +'</div></div>';
+}
+
+function updateStatus(orderNum, status) {
+  orders = JSON.parse(localStorage.getItem('ekh_orders') || '[]');
+  var o = orders.find(function(x){return x.orderNum===orderNum;});
+  if (o) { o.status = status; localStorage.setItem('ekh_orders', JSON.stringify(orders)); }
+  renderDashboard(); renderOrders();
+}
+
+function deleteOrder(orderNum) {
+  if (!confirm('Delete this order?')) return;
+  orders = JSON.parse(localStorage.getItem('ekh_orders') || '[]');
+  orders = orders.filter(function(o){return o.orderNum!==orderNum;});
+  localStorage.setItem('ekh_orders', JSON.stringify(orders));
+  renderDashboard(); renderOrders();
+}
+
+// ── PRICES ──
+function renderPriceForm() {
+  var prices = JSON.parse(localStorage.getItem('ekh_prices') || '{}');
+  var kits = [{id:1,name:'Home Jersey'},{id:2,name:'Away Jersey'},{id:3,name:'3rd Jersey'}];
+  document.getElementById('price-form').innerHTML = kits.map(function(k) {
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'
+      +'<span style="flex:1;font-size:13px;font-weight:600">'+k.name+'</span>'
+      +'<input type="number" id="price-'+k.id+'" value="'+(prices[k.id]||25000)+'" style="width:120px;margin:0">'
+      +'<span style="font-size:12px;color:#999">MWK</span></div>';
+  }).join('');
+}
+
+function savePrices() {
+  var prices = {};
+  [1,2,3].forEach(function(id) {
+    prices[id] = parseInt(document.getElementById('price-'+id).value) || 25000;
+  });
+  localStorage.setItem('ekh_prices', JSON.stringify(prices));
+  alert('Prices saved!');
+}
+
+// ── STANDINGS ──
+function renderStandingsEdit() {
+  var standings = JSON.parse(localStorage.getItem('ekh_standings') || JSON.stringify(defaultStandings));
+  document.getElementById('standings-edit').innerHTML = standings.map(function(t, i) {
+    return '<div class="table-row">'
+      +'<span style="font-size:12px;font-weight:700;width:20px">'+t.pos+'</span>'
+      +'<span style="flex:1;font-size:12px;'+(t.highlight?'color:#c9a84c;font-weight:800':'')+'">'+t.name+'</span>'
+      +'<input type="number" id="pts-'+i+'" value="'+t.pts+'" style="width:55px;margin:0" placeholder="Pts">'
+      +'<input type="number" id="played-'+i+'" value="'+t.p+'" style="width:45px;margin:0" placeholder="P">'
+      +'</div>';
+  }).join('');
+}
+
+function saveStandings() {
+  var standings = JSON.parse(localStorage.getItem('ekh_standings') || JSON.stringify(defaultStandings));
+  standings.forEach(function(t, i) {
+    var ptsEl = document.getElementById('pts-'+i);
+    var playedEl = document.getElementById('played-'+i);
+    if (ptsEl) t.pts = parseInt(ptsEl.value) || 0;
+    if (playedEl) t.p = parseInt(playedEl.value) || 0;
+  });
+  // Sort by points
+  standings.sort(function(a,b){ return b.pts - a.pts; });
+  standings.forEach(function(t,i){ t.pos = i+1; });
+  localStorage.setItem('ekh_standings', JSON.stringify(standings));
+  alert('Standings saved! Refresh the main app to see changes.');
+  renderStandingsEdit();
+}
+
+// ── FIXTURES ──
+function addFixture() {
+  var mw = document.getElementById('fix-mw').value.trim();
+  var date = document.getElementById('fix-date').value.trim();
+  var home = document.getElementById('fix-home').value.trim();
+  var away = document.getElementById('fix-away').value.trim();
+  var time = document.getElementById('fix-time').value.trim();
+  if (!date||!home||!away) { alert('Fill in date, home and away team'); return; }
+  var fixtures = JSON.parse(localStorage.getItem('ekh_fixtures') || JSON.stringify(defaultFixtures));
+  fixtures.unshift({mw:mw||'MW?',date:date,home:home,away:away,time:time||'08:30',comp:'FDH BANK PREMIERSHIP'});
+  localStorage.setItem('ekh_fixtures', JSON.stringify(fixtures));
+  ['fix-mw','fix-date','fix-home','fix-away','fix-time'].forEach(function(id){ document.getElementById(id).value=''; });
+  renderFixturesList();
+  alert('Fixture added!');
+}
+
+function renderFixturesList() {
+  var fixtures = JSON.parse(localStorage.getItem('ekh_fixtures') || JSON.stringify(defaultFixtures));
+  document.getElementById('fixtures-list').innerHTML = fixtures.slice(0,8).map(function(f,i) {
+    return '<div class="fixture-item">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center">'
+      +'<div><div class="fixture-item-title">'+f.home+' vs '+f.away+'</div>'
+      +'<div class="fixture-item-meta">'+(f.mw||'')+'  '+f.date+'  '+f.time+'</div></div>'
+      +'<button class="btn-sm btn-delete" onclick="deleteFixture('+i+')">✕</button></div></div>';
+  }).join('');
+}
+
+function deleteFixture(i) {
+  var fixtures = JSON.parse(localStorage.getItem('ekh_fixtures') || JSON.stringify(defaultFixtures));
+  fixtures.splice(i,1);
+  localStorage.setItem('ekh_fixtures', JSON.stringify(fixtures));
+  renderFixturesList();
+}
+
+// ── RESULTS ──
+function addResult() {
+  var mw = document.getElementById('res-mw').value.trim();
+  var date = document.getElementById('res-date').value.trim();
+  var home = document.getElementById('res-home').value.trim();
+  var away = document.getElementById('res-away').value.trim();
+  var score = document.getElementById('res-score').value.trim();
+  if (!date||!home||!away||!score) { alert('Fill in all fields'); return; }
+  var parts = score.split('-');
+  var homeGoals = parseInt(parts[0])||0;
+  var awayGoals = parseInt(parts[1])||0;
+  var ekhayaHome = home.toLowerCase().includes('ekhaya');
+  var win = ekhayaHome ? homeGoals > awayGoals : awayGoals > homeGoals;
+  var results = JSON.parse(localStorage.getItem('ekh_results') || JSON.stringify(defaultResults));
+  results.unshift({mw:mw||'MW?',date:date,home:home,away:away,score:score,win:win,comp:'FDH BANK PREMIERSHIP'});
+  localStorage.setItem('ekh_results', JSON.stringify(results));
+  ['res-mw','res-date','res-home','res-away','res-score'].forEach(function(id){ document.getElementById(id).value=''; });
+  renderResultsList();
+  alert('Result added!');
+}
+
+function renderResultsList() {
+  var results = JSON.parse(localStorage.getItem('ekh_results') || JSON.stringify(defaultResults));
+  document.getElementById('results-list-admin').innerHTML = results.slice(0,6).map(function(r,i) {
+    return '<div class="fixture-item">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center">'
+      +'<div><div class="fixture-item-title">'+r.home+' '+r.score+' '+r.away+'</div>'
+      +'<div class="fixture-item-meta">'+(r.mw||'')+'  '+r.date+'</div></div>'
+      +'<button class="btn-sm btn-delete" onclick="deleteResult('+i+')">✕</button></div></div>';
+  }).join('');
+}
+
+function deleteResult(i) {
+  var results = JSON.parse(localStorage.getItem('ekh_results') || JSON.stringify(defaultResults));
+  results.splice(i,1);
+  localStorage.setItem('ekh_results', JSON.stringify(results));
+  renderResultsList();
+}
+
+// ── NEWS ──
+function addNews() {
+  var title = document.getElementById('news-title').value.trim();
+  var tag = document.getElementById('news-tag').value;
+  var date = document.getElementById('news-date').value.trim();
+  var icon = document.getElementById('news-icon').value;
+  if (!title) { alert('Enter a headline'); return; }
+  var news = JSON.parse(localStorage.getItem('ekh_news') || '[]');
+  news.unshift({title:title,tag:tag,date:date||new Date().toLocaleDateString(),icon:icon});
+  localStorage.setItem('ekh_news', JSON.stringify(news));
+  document.getElementById('news-title').value='';
+  document.getElementById('news-date').value='';
+  renderNewsList();
+  alert('News added!');
+}
+
+function renderNewsList() {
+  var news = JSON.parse(localStorage.getItem('ekh_news') || '[]');
+  var el = document.getElementById('news-list-admin');
+  if (!news.length) { el.innerHTML='<div class="empty">No custom news yet</div>'; return; }
+  el.innerHTML = news.map(function(n,i) {
+    return '<div class="news-item">'
+      +'<div><div class="news-item-text">'+n.icon+' '+n.title+'</div>'
+      +'<div class="news-item-date">'+n.tag+' · '+n.date+'</div></div>'
+      +'<button class="btn-sm btn-delete" onclick="deleteNews('+i+')">✕</button></div>';
+  }).join('');
+}
+
+function deleteNews(i) {
+  var news = JSON.parse(localStorage.getItem('ekh_news') || '[]');
+  news.splice(i,1);
+  localStorage.setItem('ekh_news', JSON.stringify(news));
+  renderNewsList();
+}
+
+// ── LATEST RESULT ──
+function saveLatestResult() {
+  var home = document.getElementById('lr-home').value.trim();
+  var away = document.getElementById('lr-away').value.trim();
+  var score = document.getElementById('lr-score').value.trim();
+  var meta = document.getElementById('lr-meta').value.trim();
+  if (!home||!away||!score) { alert('Fill in all fields'); return; }
+  localStorage.setItem('ekh_latest_result', JSON.stringify({home:home,away:away,score:score,meta:meta}));
+  alert('Latest result updated! Refresh the main app to see it.');
+}
+
+// ── SETTINGS ──
+function changePassword() {
+  var np = document.getElementById('new-pass').value;
+  var cp = document.getElementById('confirm-pass').value;
+  if (!np) { alert('Enter a new password'); return; }
+  if (np !== cp) { alert('Passwords do not match!'); return; }
+  adminPass = np;
+  localStorage.setItem('ekh_admin_pass', np);
+  alert('Password changed!');
+  document.getElementById('new-pass').value='';
+  document.getElementById('confirm-pass').value='';
+}
+
+function clearOrders() {
+  if (!confirm('Delete ALL orders?')) return;
+  localStorage.removeItem('ekh_orders');
+  alert('Orders cleared!');
+  renderDashboard(); renderOrders();
+}
+
+function clearNews() {
+  if (!confirm('Clear all custom news?')) return;
+  localStorage.removeItem('ekh_news');
+  renderNewsList();
+  alert('News cleared!');
+}
+
+function resetAll() {
+  if (!confirm('Reset ALL app data? This cannot be undone!')) return;
+  ['ekh_orders','ekh_cart','ekh_prices','ekh_news','ekh_fixtures','ekh_results','ekh_standings','ekh_latest_result'].forEach(function(k){ localStorage.removeItem(k); });
+  alert('All data reset!');
+  renderDashboard();
+}
+</script>
+</body>
+</html>
